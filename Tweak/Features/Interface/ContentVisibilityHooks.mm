@@ -31,9 +31,6 @@ static IMP OriginalSubsChipFilter;
 static IMP OriginalChipCloudLayout;
 static IMP OriginalSubsSetChipFilterView;
 static IMP OriginalMaximumSubheaderHeight;
-static IMP OriginalMaximumSubheaderHeightGetter;
-static IMP OriginalSubheaderDefaultHeight;
-static IMP OriginalSetHeaderHeights;
 static IMP OriginalShouldHideSubheader;
 static IMP OriginalPaidContentLayout;
 static IMP OriginalPaidContentDidAppear;
@@ -3046,22 +3043,6 @@ static void YTKACECollapseSubheader(id receiver) {
     }
 }
 
-static double YTKACEMaximumSubheaderHeightGetter(id receiver, SEL selector) {
-    if (YTKACEHideTopicsHeaderFor(receiver)) return 0.0;
-    return OriginalMaximumSubheaderHeightGetter == NULL
-        ? 0.0
-        : ((double (*)(id, SEL))OriginalMaximumSubheaderHeightGetter)(
-            receiver, selector);
-}
-
-static double YTKACESubheaderDefaultHeight(id receiver, SEL selector) {
-    if (YTKACEHideTopicsHeaderFor(receiver)) return 0.0;
-    return OriginalSubheaderDefaultHeight == NULL
-        ? 0.0
-        : ((double (*)(id, SEL))OriginalSubheaderDefaultHeight)(
-            receiver, selector);
-}
-
 static void YTKACEPaidContentLayout(UIView *receiver, SEL selector) {
     if (OriginalPaidContentLayout != NULL) {
         ((void (*)(id, SEL))OriginalPaidContentLayout)(receiver, selector);
@@ -3492,20 +3473,6 @@ static void YTKACEMaximumSubheaderHeight(__unsafe_unretained id receiver,
     }
 }
 
-static void YTKACESetHeaderHeights(id receiver, SEL selector,
-                                    double headerHeight,
-                                    double subheaderHeight,
-                                    double topOffset,
-                                    BOOL animated) {
-    if (YTKACEHideTopicsHeaderFor(receiver)) {
-        subheaderHeight = 0.0;
-    }
-    if (OriginalSetHeaderHeights != NULL) {
-        ((void (*)(id, SEL, double, double, double, BOOL))OriginalSetHeaderHeights)(
-            receiver, selector, headerHeight, subheaderHeight, topOffset, animated);
-    }
-}
-
 static BOOL YTKACEShouldHideSubheader(id receiver, SEL selector) {
     if (YTKACEHideTopicsHeaderFor(receiver)) return YES;
     return OriginalShouldHideSubheader != NULL &&
@@ -3805,18 +3772,6 @@ void YTKACEInstallContentVisibilityHooks(void) {
                               @"setMaximumSubheaderHeight:",
                               (IMP)YTKACEMaximumSubheaderHeight,
                               &OriginalMaximumSubheaderHeight);
-    YTKACEInstallInstanceHook(@"YTHeaderContentComboView",
-                              @"maximumSubheaderHeight",
-                              (IMP)YTKACEMaximumSubheaderHeightGetter,
-                              &OriginalMaximumSubheaderHeightGetter);
-    YTKACEInstallInstanceHook(@"YTHeaderContentComboView",
-                              @"subheaderDefaultHeight",
-                              (IMP)YTKACESubheaderDefaultHeight,
-                              &OriginalSubheaderDefaultHeight);
-    YTKACEInstallInstanceHook(@"YTHeaderContentComboView",
-                              @"setHeaderHeight:subheaderHeight:topOffset:animated:",
-                              (IMP)YTKACESetHeaderHeights,
-                              &OriginalSetHeaderHeights);
     YTKACEInstallInstanceHook(@"YTHeaderContentComboView",
                               @"shouldHideSubHeader",
                               (IMP)YTKACEShouldHideSubheader,
