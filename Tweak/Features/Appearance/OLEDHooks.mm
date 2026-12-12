@@ -182,21 +182,15 @@ void YTKACEInstallOLEDHooks(void) {
         @"brandBackgroundPrimary",
         @"brandBackgroundSecondary",
         @"brandBackgroundSolid",
-        @"brandSurfaceContainer",
-        @"brandSurfaceContainerHigh",
-        @"brandSurfaceContainerHighest",
         @"raisedBackground",
         @"staticBrandBlack",
         @"generalBackgroundA",
         @"generalBackgroundB",
         @"generalBackgroundC",
-        @"menuBackground",
-        @"dialogBackgroundColor",
-        @"elevatedBackgroundColor"
+        @"menuBackground"
     ];
     for (NSString *selector in paletteSelectors) {
         YTKACEInstallColorHook(@"YTCommonColorPalette", selector, NO);
-        YTKACEInstallColorHook(@"YTCommonColorPalette", selector, YES);
     }
 
     YTKACEInstallInstanceHook(@"YTActionSheetDialogViewController",
@@ -205,4 +199,3 @@ void YTKACEInstallOLEDHooks(void) {
                               &OriginalQualitySheetDidAppear);
 
 }
-
