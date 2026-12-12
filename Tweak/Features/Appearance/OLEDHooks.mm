@@ -7,9 +7,9 @@
 #import <objc/runtime.h>
 
 static NSMutableDictionary<NSString *, NSValue *> *YTKACEOLEDOriginals;
-static IMP OriginalQualitySheetDidAppear;
-static IMP OriginalQualitySheetWillAppear;
-static IMP OriginalQualitySheetDidLayout;
+static IMP OriginalActionSheetDidAppear;
+static IMP OriginalActionSheetWillAppear;
+static IMP OriginalActionSheetDidLayout;
 
 static NSValue *YTKACEOLEDValue(IMP implementation) {
     return [NSValue value:&implementation withObjCType:@encode(IMP)];
@@ -153,7 +153,7 @@ static void YTKACEStyleELM(UIViewController *controller) {
     YTKACEBlackenELMSurface(root, CGRectGetWidth(root.bounds) * 0.9, 40.0);
 }
 
-static void YTKACEStyleQualitySurface(UIViewController *controller) {
+static void YTKACEStyleLegacyQualitySurface(UIViewController *controller) {
     if (!YTKACEOLEDActive(controller.traitCollection)) return;
     if (YTKACELiquidGlassAvailable() &&
         YTKACEFeatureEnabled(@"YTKACE.Preference.Glass.Menus")) return;
@@ -173,30 +173,30 @@ static void YTKACEStyleQualitySurface(UIViewController *controller) {
     });
 }
 
-static void YTKACEQualitySheetWillAppear(id receiver, SEL selector, BOOL animated) {
-    if (OriginalQualitySheetWillAppear != NULL) {
-        ((void (*)(id, SEL, BOOL))OriginalQualitySheetWillAppear)(
+static void YTKACEActionSheetWillAppear(id receiver, SEL selector, BOOL animated) {
+    if (OriginalActionSheetWillAppear != NULL) {
+        ((void (*)(id, SEL, BOOL))OriginalActionSheetWillAppear)(
             receiver, selector, animated);
     }
     if (![receiver isKindOfClass:UIViewController.class]) return;
     YTKACEStyleELM(receiver);
 }
 
-static void YTKACEQualitySheetDidLayout(id receiver, SEL selector) {
-    if (OriginalQualitySheetDidLayout != NULL) {
-        ((void (*)(id, SEL))OriginalQualitySheetDidLayout)(receiver, selector);
+static void YTKACEActionSheetDidLayout(id receiver, SEL selector) {
+    if (OriginalActionSheetDidLayout != NULL) {
+        ((void (*)(id, SEL))OriginalActionSheetDidLayout)(receiver, selector);
     }
     if (![receiver isKindOfClass:UIViewController.class]) return;
     YTKACEStyleELM(receiver);
 }
 
-static void YTKACEQualitySheetDidAppear(id receiver, SEL selector, BOOL animated) {
-    if (OriginalQualitySheetDidAppear != NULL) {
-        ((void (*)(id, SEL, BOOL))OriginalQualitySheetDidAppear)(
+static void YTKACEActionSheetDidAppear(id receiver, SEL selector, BOOL animated) {
+    if (OriginalActionSheetDidAppear != NULL) {
+        ((void (*)(id, SEL, BOOL))OriginalActionSheetDidAppear)(
             receiver, selector, animated);
     }
     if (![receiver isKindOfClass:UIViewController.class]) return;
-    YTKACEStyleQualitySurface(receiver);
+    YTKACEStyleLegacyQualitySurface(receiver);
 }
 
 void YTKACEInstallOLEDHooks(void) {
@@ -227,14 +227,14 @@ void YTKACEInstallOLEDHooks(void) {
 
     YTKACEInstallInstanceHook(@"YTActionSheetDialogViewController",
                               @"viewWillAppear:",
-                              (IMP)YTKACEQualitySheetWillAppear,
-                              &OriginalQualitySheetWillAppear);
+                              (IMP)YTKACEActionSheetWillAppear,
+                              &OriginalActionSheetWillAppear);
     YTKACEInstallInstanceHook(@"YTActionSheetDialogViewController",
                               @"viewDidLayoutSubviews",
-                              (IMP)YTKACEQualitySheetDidLayout,
-                              &OriginalQualitySheetDidLayout);
+                              (IMP)YTKACEActionSheetDidLayout,
+                              &OriginalActionSheetDidLayout);
     YTKACEInstallInstanceHook(@"YTActionSheetDialogViewController",
                               @"viewDidAppear:",
-                              (IMP)YTKACEQualitySheetDidAppear,
-                              &OriginalQualitySheetDidAppear);
+                              (IMP)YTKACEActionSheetDidAppear,
+                              &OriginalActionSheetDidAppear);
 }
