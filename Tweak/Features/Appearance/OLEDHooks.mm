@@ -8,8 +8,6 @@
 
 static NSMutableDictionary<NSString *, NSValue *> *YTKACEOLEDOriginals;
 static IMP OriginalQualitySheetDidAppear;
-static IMP OriginalAppTraitChanged;
-static IMP OriginalAppStatusBarStyle;
 
 static NSValue *YTKACEOLEDValue(IMP implementation) {
     return [NSValue value:&implementation withObjCType:@encode(IMP)];
@@ -51,56 +49,6 @@ static UIColor *YTKACEOLEDColor(id receiver, SEL selector) {
             resolvedColorWithTraitCollection:traits]
             : [current resolvedColorWithTraitCollection:traits];
     }];
-}
-
-static void YTKACERefreshStatusBars(UIViewController *controller) {
-    if (controller == nil) return;
-    [controller setNeedsStatusBarAppearanceUpdate];
-    if ([controller isKindOfClass:UINavigationController.class]) {
-        YTKACERefreshStatusBars(((UINavigationController *)controller).visibleViewController);
-    } else if ([controller isKindOfClass:UITabBarController.class]) {
-        YTKACERefreshStatusBars(((UITabBarController *)controller).selectedViewController);
-    }
-    YTKACERefreshStatusBars(controller.presentedViewController);
-}
-
-static NSInteger YTKACEAppStatusBarStyle(UIViewController *receiver,
-                                         SEL selector) {
-    NSInteger original = OriginalAppStatusBarStyle == NULL
-        ? UIStatusBarStyleDefault
-        : ((NSInteger (*)(id, SEL))OriginalAppStatusBarStyle)(receiver, selector);
-    if (!YTKACEFeatureEnabled(YTKACEOLEDKey)) return original;
-    UIUserInterfaceStyle style = receiver.traitCollection.userInterfaceStyle;
-    NSInteger result = style == UIUserInterfaceStyleDark
-        ? UIStatusBarStyleLightContent
-        : UIStatusBarStyleDarkContent;
-    return result;
-}
-
-static void YTKACEAppTraitChanged(UIViewController *receiver,
-                                  SEL selector,
-                                  UITraitCollection *previous) {
-    if (OriginalAppTraitChanged != NULL) {
-        ((void (*)(id, SEL, id))OriginalAppTraitChanged)(receiver, selector, previous);
-    }
-    if (previous != nil &&
-        ![receiver.traitCollection
-            hasDifferentColorAppearanceComparedToTraitCollection:previous]) return;
-    if (!YTKACEFeatureEnabled(YTKACEOLEDKey)) return;
-    [receiver setNeedsStatusBarAppearanceUpdate];
-    [receiver.view setNeedsLayout];
-    YTKACERefreshNavigationAppearance();
-    dispatch_async(dispatch_get_main_queue(), ^{
-        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
-            if (![scene isKindOfClass:UIWindowScene.class] ||
-                scene.activationState != UISceneActivationStateForegroundActive) continue;
-            for (UIWindow *window in ((UIWindowScene *)scene).windows) {
-                YTKACERefreshStatusBars(window.rootViewController);
-                [window setNeedsLayout];
-            }
-        }
-        YTKACERefreshNavigationAppearance();
-    });
 }
 
 static void YTKACEInstallColorHook(NSString *className,
@@ -255,13 +203,6 @@ void YTKACEInstallOLEDHooks(void) {
                               @"viewDidAppear:",
                               (IMP)YTKACEQualitySheetDidAppear,
                               &OriginalQualitySheetDidAppear);
-    YTKACEInstallInstanceHook(@"YTAppViewController",
-                              @"traitCollectionDidChange:",
-                              (IMP)YTKACEAppTraitChanged,
-                              &OriginalAppTraitChanged);
-    YTKACEInstallInstanceHook(@"YTAppViewController",
-                              @"preferredStatusBarStyle",
-                              (IMP)YTKACEAppStatusBarStyle,
-                              &OriginalAppStatusBarStyle);
 
 }
+
